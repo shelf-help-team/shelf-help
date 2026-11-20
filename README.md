@@ -1,56 +1,65 @@
-# Welcome to your Expo app 👋
+# Shelf Help
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A scan-to-recipe app: scan your pantry items to get meal ideas, or scan a finished dish to get a recipe you can recreate.
 
-## Get started
+**Team:** Cameron Sevin, Jalen Neverdon, Mark Plaisance, Rachael Tourere
 
-1. Install dependencies
+Built with React Native + Expo (Expo Router).
 
-   ```bash
-   npm install
-   ```
+## Getting started
 
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+You need: [Node.js](https://nodejs.org) (LTS), [Git](https://git-scm.com), and the **Expo Go** app on your phone.
 
 ```bash
-npm run reset-project
+git clone <repo URL>
+cd shelf-help
+npm install
+cp .env.example .env      # then fill in real values (ask the team)
+npx expo login            # free account at expo.dev
+npx expo start
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Scan the QR code with your phone (Camera app on iPhone, Expo Go on Android).
+If it won't connect (common on campus Wi-Fi), use `npx expo start --tunnel`.
 
-### Other setup steps
+## Project structure
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+```
+src/
+  app/          screens and routes (Expo Router: each file is a screen)
+  components/   shared UI: header, bottom nav, status chip, buttons, etc.
+  services/     API calls (auth, pantry, scan, recipes)
+  state/        app state (user, pantry, preferences)
+  theme/        colors and design tokens
+assets/         images, fonts, logo
+```
 
-## Learn more
+> Screens go in `src/app`, **not** a top-level `app` folder.
 
-To learn more about developing your project with Expo, look at the following resources:
+## How we work
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+1. Never push straight to `main`.
+2. Start from an up-to-date main:
+   ```bash
+   git checkout main
+   git pull
+   git checkout -b feature/short-description
+   ```
+3. Commit, push your branch, and open a Pull Request on GitHub.
+4. Get **one teammate's approval** and a passing CI check before merging.
+5. Delete the branch after merging.
 
-## Join the community
+Branch names: `feature/...` for new work, `fix/...` for bug fixes.
 
-Join our community of developers creating universal apps.
+## Secrets
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+API keys go in `.env`, which is **never committed**. When you add a new variable,
+add its name (with no value) to `.env.example` so everyone knows it exists.
+
+## Scripts
+
+| Command | What it does |
+|---|---|
+| `npx expo start` | Run the app |
+| `npm run lint` | Check code style |
+| `npx tsc --noEmit` | Check TypeScript types |
