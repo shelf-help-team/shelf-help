@@ -58,8 +58,8 @@ add its name (with no value) to `.env.example` so everyone knows it exists.
 
 ## Scripts
 
-| Command | What it does |
-|---|---|
-| `npx expo start` | Run the app |
-| `npm run lint` | Check code style |
+| Command            | What it does           |
+| ------------------ | ---------------------- |
+| `npx expo start`   | Run the app            |
+| `npm run lint`     | Check code style       |
 | `npx tsc --noEmit` | Check TypeScript types |
