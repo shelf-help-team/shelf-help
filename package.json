@@ -43,7 +43,10 @@
     "web": "expo start --web",
     "lint": "expo lint",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "test:clean": "node -e \"require('node:fs').rmSync('.test-build', { recursive: true, force: true })\"",
+    "test:build": "tsc --ignoreConfig --target ES2022 --module commonjs --rootDir src --outDir .test-build src/state/pantry.ts src/state/gamification.ts src/state/foodRescue.ts",
+    "test": "npm run test:clean && npm run test:build && node --test tests/*.test.cjs"
   },
   "private": true
 }

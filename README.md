@@ -30,8 +30,11 @@ src/
   components/   shared UI: header, bottom nav, status chip, buttons, etc.
   services/     API calls (auth, pantry, scan, recipes)
   state/        app state (user, pantry, preferences)
+  types/        shared TypeScript data structures
   theme/        colors and design tokens
 assets/         images, fonts, logo
+docs/           technical developer documentation
+tests/          automated unit and integration tests
 ```
 
 > Screens go in `src/app`, **not** a top-level `app` folder.
@@ -63,3 +66,8 @@ add its name (with no value) to `.env.example` so everyone knows it exists.
 | `npx expo start`   | Run the app            |
 | `npm run lint`     | Check code style       |
 | `npx tsc --noEmit` | Check TypeScript types |
+| `npm test`         | Run automated tests    |
+
+## Developer documentation
+
+- [Pantry Management, Gamification, and Food Rescue](docs/pantry-gamification.md)

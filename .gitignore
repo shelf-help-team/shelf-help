@@ -44,3 +44,6 @@ example
 
 # local env files (API keys)
 .env
+
+# Generated automated test build files
+.test-build/
