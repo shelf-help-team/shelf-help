@@ -11,8 +11,12 @@ export const fonts = {
 } as const;
 
 export const typography = {
+  // "Shelf Help" on Welcome
+  display: { fontFamily: fonts.extraBold, fontSize: 40, lineHeight: 48 },
   // "What's cooking, good looking!"
   headline: { fontFamily: fonts.extraBold, fontSize: 32, lineHeight: 36 },
+  // Onboarding questions ("What are your dietary preferences?")
+  title: { fontFamily: fonts.extraBold, fontSize: 26, lineHeight: 31 },
   // Title in the green header bar
   headerTitle: { fontFamily: fonts.extraBold, fontSize: 25, lineHeight: 32 },
   // Paragraph text under headlines
