@@ -9,10 +9,14 @@ import {
   useFonts,
 } from '@expo-google-fonts/nunito';
 
+import { loadSamplePantry } from '../state/sampleData';
 import { colors } from '../theme';
 
 // Keep the splash screen up until Nunito has loaded.
 SplashScreen.preventAutoHideAsync();
+
+// TEMPORARY: fill an empty pantry with sample items (see state/sampleData.ts).
+loadSamplePantry();
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({

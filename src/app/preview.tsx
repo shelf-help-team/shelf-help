@@ -29,6 +29,7 @@ import {
   Header,
   ListGroup,
   ListRow,
+  ProPlanBadge,
   SegmentedControl,
   StatusChip,
   Tile,
@@ -61,17 +62,7 @@ export default function Preview() {
       <ScrollView contentContainerStyle={styles.content}>
         <Section label="Header with right slot">
           <View style={styles.bleed}>
-            <Header
-              title="Cookbook"
-              safeArea={false}
-              onBack={noop}
-              right={
-                <View style={styles.proPlan}>
-                  <Crown size={26} color={colors.secondary} />
-                  <Text style={styles.proPlanLabel}>Pro Plan</Text>
-                </View>
-              }
-            />
+            <Header title="Cookbook" safeArea={false} onBack={noop} right={<ProPlanBadge />} />
           </View>
         </Section>
 
@@ -227,13 +218,6 @@ const styles = StyleSheet.create({
   },
   bleed: {
     marginHorizontal: -spacing.gutter,
-  },
-  proPlan: {
-    alignItems: 'center',
-  },
-  proPlanLabel: {
-    ...typography.smallLabel,
-    color: colors.onPrimary,
   },
   wrap: {
     flexDirection: 'row',

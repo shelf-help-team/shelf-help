@@ -24,6 +24,7 @@ export const colors = {
   tintOrange: '#FCE3C8',
   tintBlue: '#E2EDF4',
   tintTan: '#E9DFC8',
+  tintPink: '#F7DADA',
 
   // Content on colored backgrounds
   onPrimary: '#F7F1E3', // Text/icons on green (cream, not pure white)

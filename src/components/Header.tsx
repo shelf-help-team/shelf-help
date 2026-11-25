@@ -4,13 +4,12 @@
  */
 
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { router } from 'expo-router';
+import { StyleSheet, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
-import { ArrowLeft } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { colors, pressOpacity, spacing, typography } from '../theme';
+import { colors, spacing, typography } from '../theme';
+import { BackButton } from './BackButton';
 
 const BAR_HEIGHT = 64;
 
@@ -24,12 +23,7 @@ interface HeaderProps {
   safeArea?: boolean;
 }
 
-export function Header({
-  title,
-  onBack = () => router.back(),
-  right,
-  safeArea = true,
-}: HeaderProps) {
+export function Header({ title, onBack, right, safeArea = true }: HeaderProps) {
   const insets = useSafeAreaInsets();
 
   return (
@@ -39,15 +33,9 @@ export function Header({
         <Text style={styles.title} numberOfLines={1} accessibilityRole="header">
           {title}
         </Text>
-        <Pressable
-          onPress={onBack}
-          accessibilityRole="button"
-          accessibilityLabel="Back"
-          hitSlop={8}
-          style={({ pressed }) => [styles.back, { opacity: pressOpacity(pressed) }]}
-        >
-          <ArrowLeft size={28} color={colors.onPrimary} strokeWidth={2.25} />
-        </Pressable>
+        <View style={styles.back}>
+          <BackButton color={colors.onPrimary} onPress={onBack} />
+        </View>
         {right && <View style={styles.right}>{right}</View>}
       </View>
     </View>
@@ -71,7 +59,6 @@ const styles = StyleSheet.create({
   back: {
     position: 'absolute',
     left: spacing.xl,
-    padding: spacing.xxs,
   },
   right: {
     position: 'absolute',

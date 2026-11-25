@@ -2,10 +2,11 @@
  * Square-ish tiles from the designs.
  *
  * lg: Profile grid (Cooking Stats, Milestones, Skill Level, ...)
- * sm: Onboarding selection grid (Vegetarian, Peanuts, ...) and the
- *     Food Rescue expiring-ingredient tiles (with a chip as the footer).
+ * sm: Dietary Preferences grid and the Food Rescue expiring-ingredient
+ *     tiles (with a chip as the footer).
+ * xs: Allergies grid (shorter, to fit the disclaimer below it).
  *
- * The sm measurements come from lower-resolution frames in the design
+ * The sm and xs measurements come from lower-resolution frames in the design
  * PDF, so they are approximate.
  */
 
@@ -22,7 +23,7 @@ interface TileProps {
   subtitle?: string;
   /** Defaults to mint. Onboarding uses tinted boxes per option. */
   iconBackground?: string;
-  size?: 'lg' | 'sm';
+  size?: 'lg' | 'sm' | 'xs';
   /** Shows the green border and check badge used on onboarding. */
   selected?: boolean;
   /** Content under the label, e.g. a "1 day" chip. */
@@ -40,7 +41,8 @@ export function Tile({
   footer,
   onPress,
 }: TileProps) {
-  const small = size === 'sm';
+  const small = size !== 'lg';
+  const extraSmall = size === 'xs';
 
   return (
     <Pressable
@@ -51,6 +53,7 @@ export function Tile({
       style={({ pressed }) => [
         styles.tile,
         small ? styles.small : styles.large,
+        extraSmall && styles.extraSmall,
         selected && styles.selected,
         { opacity: pressOpacity(pressed) },
       ]}
@@ -59,6 +62,7 @@ export function Tile({
         style={[
           styles.iconBox,
           small ? styles.iconBoxSmall : styles.iconBoxLarge,
+          extraSmall && styles.iconBoxExtraSmall,
           { backgroundColor: iconBackground },
         ]}
       >
@@ -100,6 +104,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xxs,
     borderRadius: radius.md,
   },
+  extraSmall: {
+    minHeight: 86,
+    paddingVertical: spacing.xs,
+  },
   selected: {
     borderWidth: 2,
     borderColor: colors.primary,
@@ -116,10 +124,16 @@ const styles = StyleSheet.create({
     marginBottom: spacing.xs,
   },
   iconBoxSmall: {
-    width: 48,
-    height: 48,
+    width: 50,
+    height: 50,
     borderRadius: 14,
     marginBottom: 6,
+  },
+  iconBoxExtraSmall: {
+    width: 42,
+    height: 42,
+    borderRadius: 12,
+    marginBottom: 4,
   },
   label: {
     color: colors.text,
