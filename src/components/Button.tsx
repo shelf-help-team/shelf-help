@@ -1,6 +1,7 @@
 /**
  * Buttons from the designs:
  * - primary: "Find recipes with these", "Get Started", "Continue"
+ * - accent:  orange, for actions on dark-green backgrounds ("Allow camera")
  * - outline: "Continue as Guest"
  * - danger:  "Delete Account"
  * - remove:  the small "Remove?" pill on Pantry rows
@@ -12,7 +13,7 @@ import type { LucideIcon } from 'lucide-react-native';
 
 import { colors, pressOpacity, radius, typography } from '../theme';
 
-export type ButtonVariant = 'primary' | 'outline' | 'danger' | 'remove' | 'link';
+export type ButtonVariant = 'primary' | 'accent' | 'outline' | 'danger' | 'remove' | 'link';
 
 interface ButtonProps {
   label: string;
@@ -24,6 +25,7 @@ interface ButtonProps {
 
 const TEXT_COLOR: Record<ButtonVariant, string> = {
   primary: colors.onPrimary,
+  accent: colors.onSecondary,
   outline: colors.primary,
   danger: colors.danger,
   remove: colors.danger,
@@ -53,6 +55,7 @@ export function Button({ label, onPress, variant = 'primary', icon: Icon, disabl
 
 const TEXT_STYLE = {
   primary: typography.button,
+  accent: typography.button,
   outline: typography.button,
   danger: { ...typography.button, fontSize: 17 },
   remove: typography.chip,
@@ -70,6 +73,12 @@ const styles = StyleSheet.create({
     height: 52,
     borderRadius: radius.md,
     backgroundColor: colors.primary,
+  },
+  accent: {
+    height: 52,
+    paddingHorizontal: 24,
+    borderRadius: radius.md,
+    backgroundColor: colors.secondary,
   },
   outline: {
     height: 52,

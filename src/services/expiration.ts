@@ -144,3 +144,11 @@ export function getExpiringSoonItems(items: PantryItem[], today: Date = new Date
 export function getExpiredItems(items: PantryItem[], today: Date = new Date()): PantryItem[] {
   return items.filter((item) => getExpirationStatus(item.expirationDate, today) === 'expired');
 }
+
+/**
+ * Formats a YYYY-MM-DD date as MM-DD, the short form used on
+ * chips and pantry cards ("exp: 10-11").
+ */
+export function formatMonthDay(date: string): string {
+  return date.slice(5);
+}

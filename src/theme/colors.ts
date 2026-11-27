@@ -25,6 +25,11 @@ export const colors = {
   tintBlue: '#E2EDF4',
   tintTan: '#E9DFC8',
   tintPink: '#F7DADA',
+  plate: '#FFFFFF', // White plate behind recipe pictures
+
+  // Camera
+  viewfinder: '#12332A', // Frame behind the camera preview
+  viewfinderOverlay: 'rgba(18, 51, 42, 0.85)', // Hint pill over the preview
 
   // Content on colored backgrounds
   onPrimary: '#F7F1E3', // Text/icons on green (cream, not pure white)

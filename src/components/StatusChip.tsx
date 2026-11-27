@@ -1,8 +1,8 @@
 /**
  * Pill-shaped status chip.
  *
- * md: "Fresh", "Expiring soon!", "exp: 2 days (10-11)",
- *     "Uses your eggs + bacon", the "Master Chef" title badge.
+ * sm: "Uses your eggs + bacon" on Cookbook recipe cards.
+ * md: "Fresh", "Expiring soon!", "exp: 2 days (10-11)", the "Master Chef" title badge.
  * lg: Pantry summary pills ("2 expired items", "1 expiring soon").
  */
 
@@ -19,21 +19,27 @@ const TONES = {
   danger: { backgroundColor: colors.danger, color: colors.onDanger },
 } as const;
 
+const SIZES = {
+  sm: { text: typography.smallChip, icon: 14 },
+  md: { text: typography.chip, icon: 16 },
+  lg: { text: typography.summary, icon: 18 },
+} as const;
+
 interface StatusChipProps {
   label: string;
   tone: ChipTone;
-  size?: 'md' | 'lg';
+  size?: 'sm' | 'md' | 'lg';
   icon?: LucideIcon;
 }
 
 export function StatusChip({ label, tone, size = 'md', icon: Icon }: StatusChipProps) {
   const { backgroundColor, color } = TONES[tone];
-  const large = size === 'lg';
+  const { text, icon } = SIZES[size];
 
   return (
-    <View style={[styles.chip, large && styles.large, { backgroundColor }]}>
-      {Icon && <Icon size={large ? 22 : 16} color={color} strokeWidth={large ? 2.25 : 2} />}
-      <Text style={[large ? typography.summary : typography.chip, { color }]} numberOfLines={1}>
+    <View style={[styles.chip, styles[size], { backgroundColor }]}>
+      {Icon && <Icon size={icon} color={color} strokeWidth={size === 'lg' ? 2.25 : 2} />}
+      <Text style={[text, { color }]} numberOfLines={1}>
         {label}
       </Text>
     </View>
@@ -44,12 +50,20 @@ const styles = StyleSheet.create({
   chip: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    height: 30,
-    paddingHorizontal: 12,
+    justifyContent: 'center',
     borderRadius: radius.pill,
   },
-  large: {
+  sm: {
+    height: 24,
+    paddingHorizontal: 10,
+    gap: 4,
+  },
+  md: {
+    height: 30,
+    paddingHorizontal: 12,
+    gap: 6,
+  },
+  lg: {
     height: 48,
     paddingHorizontal: 16,
     gap: 10,
