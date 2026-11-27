@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import {
   Ban,
   Bean,
@@ -44,17 +44,22 @@ function finishOnboarding() {
 }
 
 export default function Allergies() {
+  // mode=edit when opened from Profile > Preferences / Allergies
+  const editing = useLocalSearchParams<{ mode?: string }>().mode === 'edit';
   const selection = useOptionSelection(preferencesStore.getPreferences().allergies);
+  // Editing returns to Profile; onboarding continues to Main.
+  const finish = editing ? () => router.dismissTo('/profile') : finishOnboarding;
 
   return (
     <OnboardingScreen
       step={2}
+      editing={editing}
       title="Do you have any food allergies?"
       subtitle="Select all that apply. We'll avoid these ingredients in your recipe suggestions."
-      onSkip={finishOnboarding}
+      onSkip={finish}
       onContinue={() => {
         preferencesStore.setAllergies(selection.selected);
-        finishOnboarding();
+        finish();
       }}
     >
       <TileGrid>

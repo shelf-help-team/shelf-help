@@ -61,6 +61,7 @@ export default function Main() {
                       <StatusChip label={expiryLabel(item.expirationDate, today)} tone="warning" />
                     )
                   }
+                  onPress={() => router.push('/food-rescue')}
                 />
               ))}
             </ListGroup>

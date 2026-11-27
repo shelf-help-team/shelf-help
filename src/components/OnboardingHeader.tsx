@@ -1,6 +1,7 @@
 /**
  * Cream header on the onboarding steps: green back arrow,
- * progress dashes and a "Skip" link.
+ * progress dashes and a "Skip" link. When editing from Profile,
+ * only the back arrow shows.
  */
 
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -17,26 +18,29 @@ interface OnboardingHeaderProps {
   /** 1-based step: Dietary Preferences is 1, Allergies is 2 (of 3 dashes). */
   step: number;
   onSkip: () => void;
+  editing?: boolean;
 }
 
-export function OnboardingHeader({ step, onSkip }: OnboardingHeaderProps) {
+export function OnboardingHeader({ step, onSkip, editing }: OnboardingHeaderProps) {
   const insets = useSafeAreaInsets();
 
   return (
     <View style={[styles.bar, { marginTop: insets.top }]}>
       <StatusBar style="dark" />
-      <ProgressIndicator variant="dashes" total={3} current={step} />
+      {!editing && <ProgressIndicator variant="dashes" total={3} current={step} />}
       <View style={styles.back}>
         <BackButton color={colors.primary} />
       </View>
-      <Pressable
-        onPress={onSkip}
-        accessibilityRole="button"
-        hitSlop={12}
-        style={({ pressed }) => [styles.skip, { opacity: pressOpacity(pressed) }]}
-      >
-        <Text style={styles.skipLabel}>Skip</Text>
-      </Pressable>
+      {!editing && (
+        <Pressable
+          onPress={onSkip}
+          accessibilityRole="button"
+          hitSlop={12}
+          style={({ pressed }) => [styles.skip, { opacity: pressOpacity(pressed) }]}
+        >
+          <Text style={styles.skipLabel}>Skip</Text>
+        </Pressable>
+      )}
     </View>
   );
 }

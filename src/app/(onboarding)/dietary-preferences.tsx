@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import {
   Ban,
   Carrot,
@@ -31,13 +31,17 @@ const OPTIONS: { value: DietaryPreference; label: string; icon: LucideIcon; tint
 ];
 
 export default function DietaryPreferences() {
+  // mode=edit when opened from Profile > Preferences / Allergies
+  const editing = useLocalSearchParams<{ mode?: string }>().mode === 'edit';
   const selection = useOptionSelection(preferencesStore.getPreferences().dietary);
 
-  const goToAllergies = () => router.push('/allergies');
+  const goToAllergies = () =>
+    router.push(editing ? { pathname: '/allergies', params: { mode: 'edit' } } : '/allergies');
 
   return (
     <OnboardingScreen
       step={1}
+      editing={editing}
       title="What are your dietary preferences?"
       subtitle="Select all that apply. This helps us suggest recipes that work for you."
       onSkip={goToAllergies}

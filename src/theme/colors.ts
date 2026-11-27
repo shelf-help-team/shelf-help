@@ -26,6 +26,7 @@ export const colors = {
   tintTan: '#E9DFC8',
   tintPink: '#F7DADA',
   plate: '#FFFFFF', // White plate behind recipe pictures
+  lockedTint: '#EDE6D3', // Icon box on locked milestones
 
   // Camera
   viewfinder: '#12332A', // Frame behind the camera preview
