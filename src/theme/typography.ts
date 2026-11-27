@@ -31,6 +31,8 @@ export const typography = {
   subtitle: { fontFamily: fonts.regular, fontSize: 15, lineHeight: 20 },
   // Status chips and "Remove?"
   chip: { fontFamily: fonts.bold, fontSize: 15, lineHeight: 20 },
+  // Small chips on recipe cards ("Uses your eggs + bacon")
+  smallChip: { fontFamily: fonts.bold, fontSize: 13, lineHeight: 17 },
   // Pantry summary pills ("2 expired items")
   summary: { fontFamily: fonts.bold, fontSize: 16, lineHeight: 22 },
   // Large buttons

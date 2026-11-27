@@ -5,7 +5,11 @@ import { BookOpen, CircleUserRound, Settings, type LucideIcon } from 'lucide-rea
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BottomNav, Button, ListGroup, ListRow, StatusChip } from '../components';
-import { getDaysUntilExpiration, getExpiringSoonItems } from '../services/expiration';
+import {
+  formatMonthDay,
+  getDaysUntilExpiration,
+  getExpiringSoonItems,
+} from '../services/expiration';
 import { usePantry } from '../state/pantry';
 import { colors, pressOpacity, spacing, typography } from '../theme';
 
@@ -14,10 +18,9 @@ import { colors, pressOpacity, spacing, typography } from '../theme';
  */
 function expiryLabel(expirationDate: string, today: Date): string {
   const days = getDaysUntilExpiration(expirationDate, today) ?? 0;
-  const [, month, day] = expirationDate.split('-');
   const remaining = days === 0 ? 'today' : `${days} day${days === 1 ? '' : 's'}`;
 
-  return `exp: ${remaining} (${month}-${day})`;
+  return `exp: ${remaining} (${formatMonthDay(expirationDate)})`;
 }
 
 export default function Main() {

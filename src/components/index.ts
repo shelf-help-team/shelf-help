@@ -1,3 +1,5 @@
+export { ActionBar } from './ActionBar';
+export type { BarAction } from './ActionBar';
 export { BackButton } from './BackButton';
 export { BottomNav } from './BottomNav';
 export { Button } from './Button';
@@ -9,6 +11,7 @@ export { OnboardingScreen, TileGrid } from './OnboardingScreen';
 export { PlaceholderScreen } from './PlaceholderScreen';
 export { ProPlanBadge } from './ProPlanBadge';
 export { ProgressIndicator } from './ProgressIndicator';
+export { RecipeCard } from './RecipeCard';
 export { SegmentedControl } from './SegmentedControl';
 export type { SegmentOption } from './SegmentedControl';
 export { StatusChip } from './StatusChip';
