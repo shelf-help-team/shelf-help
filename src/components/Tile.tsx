@@ -2,11 +2,11 @@
  * Square-ish tiles from the designs.
  *
  * lg: Profile grid (Cooking Stats, Milestones, Skill Level, ...)
- * sm: Dietary Preferences grid and the Food Rescue expiring-ingredient
- *     tiles (with a chip as the footer).
+ * md: Food Rescue expiring-ingredient tiles (with a chip as the footer).
+ * sm: Dietary Preferences grid.
  * xs: Allergies grid (shorter, to fit the disclaimer below it).
  *
- * The sm and xs measurements come from lower-resolution frames in the design
+ * The md, sm and xs measurements come from lower-resolution frames in the design
  * PDF, so they are approximate.
  */
 
@@ -23,7 +23,7 @@ interface TileProps {
   subtitle?: string;
   /** Defaults to mint. Onboarding uses tinted boxes per option. */
   iconBackground?: string;
-  size?: 'lg' | 'sm' | 'xs';
+  size?: 'lg' | 'md' | 'sm' | 'xs';
   /** Shows the green border and check badge used on onboarding. */
   selected?: boolean;
   /** Content under the label, e.g. a "1 day" chip. */
@@ -42,6 +42,7 @@ export function Tile({
   onPress,
 }: TileProps) {
   const small = size !== 'lg';
+  const medium = size === 'md';
   const extraSmall = size === 'xs';
 
   return (
@@ -53,6 +54,7 @@ export function Tile({
       style={({ pressed }) => [
         styles.tile,
         small ? styles.small : styles.large,
+        medium && styles.medium,
         extraSmall && styles.extraSmall,
         selected && styles.selected,
         { opacity: pressOpacity(pressed) },
@@ -62,11 +64,12 @@ export function Tile({
         style={[
           styles.iconBox,
           small ? styles.iconBoxSmall : styles.iconBoxLarge,
+          medium && styles.iconBoxMedium,
           extraSmall && styles.iconBoxExtraSmall,
           { backgroundColor: iconBackground },
         ]}
       >
-        <Icon size={small ? 24 : 26} color={colors.primary} />
+        <Icon size={small && !medium ? 24 : 26} color={colors.primary} />
       </View>
       <Text
         style={[typography.tileLabel, styles.label, small && styles.labelSmall]}
@@ -104,6 +107,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xxs,
     borderRadius: radius.md,
   },
+  medium: {
+    minHeight: 146,
+    paddingVertical: spacing.lg,
+  },
   extraSmall: {
     minHeight: 86,
     paddingVertical: spacing.xs,
@@ -128,6 +135,12 @@ const styles = StyleSheet.create({
     height: 50,
     borderRadius: 14,
     marginBottom: 6,
+  },
+  iconBoxMedium: {
+    width: 56,
+    height: 56,
+    borderRadius: 16,
+    marginBottom: spacing.xs,
   },
   iconBoxExtraSmall: {
     width: 42,

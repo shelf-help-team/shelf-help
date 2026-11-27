@@ -2,6 +2,9 @@
  * Layout shared by the onboarding question screens: header with
  * progress and Skip, centered question and hint, scrolling content,
  * and a Continue button pinned to the bottom.
+ *
+ * editing: opened from Profile > Preferences / Allergies. Hides the
+ * progress and Skip, and the button reads "Save".
  */
 
 import { Children, type ReactNode } from 'react';
@@ -18,6 +21,7 @@ interface OnboardingScreenProps {
   subtitle: string;
   onSkip: () => void;
   onContinue: () => void;
+  editing?: boolean;
   children: ReactNode;
 }
 
@@ -27,13 +31,14 @@ export function OnboardingScreen({
   subtitle,
   onSkip,
   onContinue,
+  editing,
   children,
 }: OnboardingScreenProps) {
   const insets = useSafeAreaInsets();
 
   return (
     <View style={styles.screen}>
-      <OnboardingHeader step={step} onSkip={onSkip} />
+      <OnboardingHeader step={step} onSkip={onSkip} editing={editing} />
       <ScrollView contentContainerStyle={styles.content}>
         <Text style={styles.title} accessibilityRole="header">
           {title}
@@ -42,7 +47,7 @@ export function OnboardingScreen({
         <View style={styles.body}>{children}</View>
       </ScrollView>
       <View style={[styles.footer, { paddingBottom: insets.bottom + spacing.xl }]}>
-        <Button label="Continue" onPress={onContinue} />
+        <Button label={editing ? 'Save' : 'Continue'} onPress={onContinue} />
       </View>
     </View>
   );

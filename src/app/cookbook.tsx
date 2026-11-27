@@ -1,30 +1,12 @@
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import {
-  Beef,
-  ChevronRight,
-  CookingPot,
-  EggFried,
-  Funnel,
-  Sandwich,
-  Soup,
-  type LucideIcon,
-} from 'lucide-react-native';
+import { ChevronRight, Funnel } from 'lucide-react-native';
 
-import { Header, ProPlanBadge, RecipeCard } from '../components';
+import { Header, ProPlanBadge, RecipeCard, getRecipeArt } from '../components';
 import { ALLERGEN_FREE_LABELS, getRecipeRecommendations, getUsesLabel } from '../services/recipes';
 import { usePantry } from '../state/pantry';
 import { usePreferences } from '../state/preferences';
 import { getRecipes } from '../state/sampleRecipes';
 import { colors, fonts, pressOpacity, radius, spacing, typography } from '../theme';
-
-// Stand-in pictures until recipe images exist. Tints follow the design.
-const ART: Record<string, { icon: LucideIcon; tint: string }> = {
-  'bacon-egg-scramble': { icon: EggFried, tint: colors.tintTan },
-  'french-toast': { icon: Sandwich, tint: colors.primarySoft },
-  'creamy-tomato-pasta': { icon: Soup, tint: colors.tintPink },
-  'beef-wellington': { icon: Beef, tint: colors.tintOrange },
-};
-const DEFAULT_ART = { icon: CookingPot, tint: colors.primarySoft };
 
 export default function Cookbook() {
   const pantry = usePantry();
@@ -54,7 +36,7 @@ export default function Cookbook() {
 
         {recommendations.map((recommendation) => {
           const { recipe } = recommendation;
-          const art = ART[recipe.id] ?? DEFAULT_ART;
+          const art = getRecipeArt(recipe.id);
 
           return (
             <RecipeCard
