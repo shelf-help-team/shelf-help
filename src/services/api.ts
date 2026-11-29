@@ -8,6 +8,8 @@
  * (a phone can't reach "localhost"; use your computer's Wi-Fi address).
  */
 
+import { File } from 'expo-file-system';
+
 import type {
   DishScanResponse,
   IngredientScanResponse,
@@ -70,15 +72,16 @@ async function send<T>(path: string, init: RequestInit = {}, timeoutMs = 60_000)
   }
 }
 
-// React Native's FormData accepts { uri, name, type } in place of a file.
-function photoPart(uri: string, name: string): Blob {
-  return { uri, name, type: 'image/jpeg' } as unknown as Blob;
+// fetch only uploads real Blobs. An expo-file-system File is one; its name and
+// MIME type come from the file's extension.
+function photoPart(uri: string): File {
+  return new File(uri);
 }
 
 /** Up to 4 photos of a fridge or shelf. Returns the ingredients Gemini found. */
 export function scanIngredients(photoUris: string[]): Promise<IngredientScanResponse> {
   const form = new FormData();
-  photoUris.forEach((uri, index) => form.append('images', photoPart(uri, `photo${index}.jpg`)));
+  photoUris.forEach((uri) => form.append('images', photoPart(uri)));
 
   return send('/api/scan/ingredients', { method: 'POST', body: form });
 }
@@ -86,7 +89,7 @@ export function scanIngredients(photoUris: string[]): Promise<IngredientScanResp
 /** One photo of a finished dish. Returns a best-guess recipe. */
 export function scanDish(photoUri: string): Promise<DishScanResponse> {
   const form = new FormData();
-  form.append('image', photoPart(photoUri, 'dish.jpg'));
+  form.append('image', photoPart(photoUri));
 
   return send('/api/scan/dish', { method: 'POST', body: form });
 }

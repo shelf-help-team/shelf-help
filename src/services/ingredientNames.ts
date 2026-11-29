@@ -1,43 +1,84 @@
 /**
  * Shelf Help - Ingredient Name Matching
  *
- * Loose matching between ingredient names ("large eggs" vs "egg",
+ * Strict matching between ingredient names ("large eggs" vs "egg",
  * "whole milk" vs "milk"). Used to tell which pantry items a recipe uses.
+ *
+ * Names match only when they have the same words once size, prep and
+ * filler words are dropped. Any other extra word ("Cadbury eggs", "egg
+ * noodles", "coconut milk") makes it a different food, so it does not
+ * match. Saying an item is in the pantry when it isn't is worse than
+ * the reverse, so unsure cases don't match.
+ *
+ * Not used for allergy checks; those stay deliberately broad.
  */
 
+// Words that describe size, prep or quality without changing the food.
+// Only add a word here if "<word> X" is always still X.
 const SKIP_WORDS = new Set([
-  'fresh',
+  // Size
   'large',
   'small',
   'medium',
+  'jumbo',
+  // Freshness and quality
+  'fresh',
+  'freshly',
+  'organic',
+  'pure',
+  'plain',
   'whole',
+  // Cut and prep
   'chopped',
   'diced',
   'sliced',
   'minced',
   'ground',
+  'grated',
+  'shredded',
+  'crushed',
+  'peeled',
+  'beaten',
+  'softened',
+  'melted',
+  'finely',
+  'roughly',
+  'thinly',
+  'packed',
+  'divided',
+  // State
   'dried',
   'frozen',
   'cooked',
   'raw',
-  'organic',
+  'cold',
+  'room',
+  'temperature',
+  // Cuts of meat
   'boneless',
   'skinless',
+  // Grades
   'extra',
   'virgin',
+  'unsalted',
+  'salted',
+  'kosher',
+  'granulated',
+  'all',
+  'purpose',
+  // Filler
   'of',
   'and',
   'or',
   'the',
   'a',
-  'plain',
-  'low',
-  'fat',
-  'reduced',
-  'unsalted',
-  'salted',
+  'to',
+  'taste',
   'optional',
 ]);
+
+// Grade phrases that only make sense as a pair ("bacon fat" is not bacon).
+const SKIP_PHRASES = /\b(?:(?:low|reduced|non)[\s-]*fat|fat[\s-]*free)\b/g;
 
 function singular(word: string): string {
   if (word.length > 4 && word.endsWith('ies')) return `${word.slice(0, -3)}y`;
@@ -52,20 +93,18 @@ export function nameTokens(name: string | null | undefined): string[] {
 
   return name
     .toLowerCase()
+    .replace(SKIP_PHRASES, ' ')
     .split(/[^a-z]+/)
     .filter((word) => word.length > 0 && !SKIP_WORDS.has(word))
     .map(singular);
 }
 
-/** True when every word of the shorter name appears in the longer one. */
+/** True when both names have exactly the same meaningful words, in any order. */
 export function namesMatch(a: string | null | undefined, b: string | null | undefined): boolean {
-  const tokensA = nameTokens(a);
-  const tokensB = nameTokens(b);
+  const wordsA = new Set(nameTokens(a));
+  const wordsB = new Set(nameTokens(b));
 
-  if (tokensA.length === 0 || tokensB.length === 0) return false;
+  if (wordsA.size === 0 || wordsA.size !== wordsB.size) return false;
 
-  const [shorter, longer] =
-    tokensA.length <= tokensB.length ? [tokensA, tokensB] : [tokensB, tokensA];
-
-  return shorter.every((word) => longer.includes(word));
+  return [...wordsA].every((word) => wordsB.has(word));
 }

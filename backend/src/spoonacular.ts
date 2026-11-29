@@ -80,28 +80,28 @@ async function getJson(path: string): Promise<unknown> {
     );
   } catch (err) {
     if (err instanceof Error && err.name === 'AbortError') {
-      throw new UpstreamError('Recipes took too long to load. Try again.', 504);
+      throw new UpstreamError('Recipes took too long to load. Try again.', 503);
     }
     console.warn('Could not reach Spoonacular:', err);
-    throw new UpstreamError("Couldn't reach the recipe service. Try again.", 502);
+    throw new UpstreamError("Couldn't reach the recipe service. Try again.", 503);
   }
 
   const text = await resp.text();
   if (!resp.ok) {
     console.warn(`Spoonacular returned ${resp.status}: ${text.slice(0, 400)}`);
     if (resp.status === 401 || resp.status === 403)
-      throw new UpstreamError('The recipe service rejected the API key.', 502);
+      throw new UpstreamError('The recipe service rejected the API key.', 500);
     if (resp.status === 402)
       throw new UpstreamError('The daily recipe limit has been reached. Try again tomorrow.', 503);
     if (resp.status === 404) throw new UpstreamError('Recipe not found.', 404);
     if (resp.status === 429)
       throw new UpstreamError('The recipe service is busy. Try again in a minute.', 503);
-    throw new UpstreamError('The recipe service had a problem. Try again.', 502);
+    throw new UpstreamError('The recipe service had a problem. Try again.', 500);
   }
   try {
     return JSON.parse(text);
   } catch {
-    throw new UpstreamError('The recipe service sent an unreadable response.', 502);
+    throw new UpstreamError('The recipe service sent an unreadable response.', 500);
   }
 }
 

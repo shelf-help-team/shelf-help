@@ -3,7 +3,7 @@ import 'dotenv/config';
 export const config = {
   port: Number(process.env.PORT ?? 5080),
   geminiKey: process.env.GEMINI_API_KEY ?? '',
-  geminiModel: process.env.GEMINI_MODEL ?? 'gemini-3.8-flash',
+  geminiModel: process.env.GEMINI_MODEL ?? 'gemini-3.1-flash-lite',
   spoonacularKey: process.env.SPOONACULAR_API_KEY ?? '',
   maxIncludeIngredients: Number(process.env.MAX_INCLUDE_INGREDIENTS ?? 3),
 };

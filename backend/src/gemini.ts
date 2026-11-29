@@ -76,6 +76,13 @@ export async function scanDish(image: Buffer, mime: string): Promise<DishScanRes
   };
 }
 
+// Total time for one Gemini call, retries included.
+const GEMINI_BUDGET_MS = 40_000;
+// Wait before each retry of a 503. Two entries = up to 2 retries.
+const RETRY_DELAYS_MS = [1_000, 2_500];
+// Don't start a retry with less than this left; it would just time out.
+const MIN_ATTEMPT_MS = 5_000;
+
 async function generateJson(prompt: string, image: Buffer, mime: string): Promise<Obj> {
   const body = {
     contents: [
@@ -89,37 +96,59 @@ async function generateJson(prompt: string, image: Buffer, mime: string): Promis
     generationConfig: { responseMimeType: 'application/json', temperature: 0.2 },
   };
 
+  // One 40 s budget covers every attempt, so retries never make a scan slower than before.
+  const deadline = Date.now() + GEMINI_BUDGET_MS;
   let resp: Response;
-  try {
-    resp = await fetchWithTimeout(
-      `https://generativelanguage.googleapis.com/v1beta/models/${config.geminiModel}:generateContent`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': config.geminiKey },
-        body: JSON.stringify(body),
-      },
-      40_000,
-    );
-  } catch (err) {
-    if (err instanceof Error && err.name === 'AbortError') {
-      throw new UpstreamError('The scan took too long. Try again.', 504);
+  let text: string;
+  for (let attempt = 0; ; attempt++) {
+    try {
+      resp = await fetchWithTimeout(
+        `https://generativelanguage.googleapis.com/v1beta/models/${config.geminiModel}:generateContent`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': config.geminiKey },
+          body: JSON.stringify(body),
+        },
+        Math.max(deadline - Date.now(), 1),
+      );
+    } catch (err) {
+      if (err instanceof Error && err.name === 'AbortError') {
+        console.warn(`Gemini timed out after ${GEMINI_BUDGET_MS} ms (attempt ${attempt + 1})`);
+        throw new UpstreamError('The scan took too long. Try again.', 503);
+      }
+      console.warn('Could not reach Gemini:', err);
+      throw new UpstreamError("Couldn't reach the scan service. Try again.", 503);
     }
-    console.warn('Could not reach Gemini:', err);
-    throw new UpstreamError("Couldn't reach the scan service. Try again.", 502);
-  }
 
-  const text = await resp.text();
-  if (!resp.ok) {
+    text = await resp.text();
+    if (resp.ok) break;
+
     console.warn(`Gemini returned ${resp.status}: ${text.slice(0, 600)}`);
-    if (resp.status === 429)
+
+    // 503 = Gemini overloaded, usually brief. Retry if there's still time for a real attempt.
+    const delay = RETRY_DELAYS_MS[attempt];
+    if (
+      resp.status === 503 &&
+      delay !== undefined &&
+      deadline - Date.now() > delay + MIN_ATTEMPT_MS
+    ) {
+      console.warn(
+        `Retrying Gemini in ${delay} ms (retry ${attempt + 1} of ${RETRY_DELAYS_MS.length})`,
+      );
+      await new Promise((resolve) => setTimeout(resolve, delay));
+      continue;
+    }
+
+    // 429 = our quota, 503 = Gemini overloaded. Both mean "retry soon".
+    if (resp.status === 429 || resp.status === 503)
       throw new UpstreamError('The scan service is busy. Try again in a minute.', 503);
     if ([400, 401, 403, 404].includes(resp.status)) {
       throw new UpstreamError(
         'The scan service rejected the request. Check the Gemini API key and model name on the server.',
-        502,
+        500,
       );
     }
-    throw new UpstreamError('The scan service had a problem. Try again.', 502);
+    throw new UpstreamError('The scan service had a problem. Try again.', 500);
   }
 
   let modelText: string | null = null;
@@ -139,10 +168,13 @@ async function generateJson(prompt: string, image: Buffer, mime: string): Promis
       }
     }
   } catch {
-    throw new UpstreamError('The scan result was unreadable. Try another photo.', 502);
+    console.warn(`Gemini response wasn't JSON: ${text.slice(0, 600)}`);
+    throw new UpstreamError('The scan result was unreadable. Try another photo.', 500);
   }
-  if (!modelText)
-    throw new UpstreamError("The photo couldn't be analyzed. Try a clearer shot.", 502);
+  if (!modelText) {
+    console.warn(`Gemini response had no text: ${text.slice(0, 600)}`);
+    throw new UpstreamError("The photo couldn't be analyzed. Try a clearer shot.", 500);
+  }
 
   try {
     const parsed: unknown = JSON.parse(stripFences(modelText));
@@ -150,7 +182,7 @@ async function generateJson(prompt: string, image: Buffer, mime: string): Promis
     return parsed;
   } catch {
     console.warn('Gemini returned unreadable JSON');
-    throw new UpstreamError('The scan result was unreadable. Try another photo.', 502);
+    throw new UpstreamError('The scan result was unreadable. Try another photo.', 500);
   }
 }
 
