@@ -9,9 +9,11 @@
     "expo-camera": "~58.0.14",
     "expo-constants": "~58.0.16",
     "expo-device": "~58.0.5",
+    "expo-file-system": "~58.0.15",
     "expo-font": "~58.0.12",
     "expo-glass-effect": "~58.0.5",
     "expo-image": "~58.0.18",
+    "expo-image-picker": "~58.0.10",
     "expo-linking": "~58.0.17",
     "expo-router": "~58.0.32",
     "expo-splash-screen": "~58.0.14",
@@ -49,7 +51,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test:clean": "node -e \"require('node:fs').rmSync('.test-build', { recursive: true, force: true })\"",
-    "test:build": "tsc --ignoreConfig --target ES2022 --module commonjs --rootDir src --outDir .test-build src/state/pantry.ts src/state/gamification.ts src/state/foodRescue.ts src/services/recipes.ts src/services/skills.ts",
+    "test:build": "tsc --ignoreConfig --target ES2022 --module commonjs --rootDir src --outDir .test-build src/state/pantry.ts src/state/gamification.ts src/state/foodRescue.ts src/services/recipes.ts src/services/skills.ts src/services/scanImport.ts",
     "test": "npm run test:clean && npm run test:build && node --test tests/*.test.cjs"
   },
   "private": true
