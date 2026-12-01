@@ -19,6 +19,10 @@ npx expo login            # free account at expo.dev
 npx expo start
 ```
 
+To use the hosted backend, set `EXPO_PUBLIC_API_URL=https://shelf-help-api-omon.onrender.com`
+in `.env`, then restart `npx expo start`. It's on Render's free tier, so the first request after
+about 15 minutes idle can take up to a minute while the server wakes up.
+
 Scan the QR code with your phone (Camera app on iPhone, Expo Go on Android).
 If it won't connect (common on campus Wi-Fi), use `npx expo start --tunnel`.
 
