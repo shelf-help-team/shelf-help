@@ -24,9 +24,10 @@ const upload = multer({
 
 const app = express();
 // A local tunnel (cloudflared) connects from loopback and sends the phone's address in
-// X-Forwarded-For. Trust that header only from loopback, so the rate limit sees each
-// client and nobody on the LAN can fake their address.
-app.set('trust proxy', 'loopback');
+// X-Forwarded-For. By default, trust that header only from loopback, so the rate limit sees
+// each client and nobody on the LAN can fake their address. Behind a hosting proxy
+// (Render), set TRUST_PROXY=1 so the rate limit doesn't lump every client together.
+app.set('trust proxy', config.trustProxy);
 app.use(cors());
 app.use(express.json({ limit: '1mb' }));
 
