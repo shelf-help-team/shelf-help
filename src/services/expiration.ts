@@ -152,3 +152,17 @@ export function getExpiredItems(items: PantryItem[], today: Date = new Date()): 
 export function formatMonthDay(date: string): string {
   return date.slice(5);
 }
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/**
+ * Formats a YYYY-MM-DD date as "Dec 8, 2026" for the pantry item form.
+ * Invalid dates are returned unchanged.
+ */
+export function formatLongDate(date: string): string {
+  if (parseDate(date) === null) return date;
+
+  const [year, month, day] = date.split('-').map(Number);
+
+  return `${MONTHS[month - 1]} ${day}, ${year}`;
+}

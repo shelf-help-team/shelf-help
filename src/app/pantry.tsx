@@ -1,4 +1,5 @@
 import { Alert, ScrollView, StyleSheet, View } from 'react-native';
+import { router } from 'expo-router';
 import {
   CircleAlert,
   Clock,
@@ -18,9 +19,9 @@ import { usePreferences } from '../state/preferences';
 import { colors, spacing } from '../theme';
 import type { Allergen, PantryItem } from '../types/pantry';
 
-// TODO: Add item, Remove item, Edit item and Filter have no designed flows yet.
+// TODO: Remove item, Edit item and Filter have no designed flows yet.
 const ACTIONS = [
-  { label: 'Add item', icon: Plus },
+  { label: 'Add item', icon: Plus, onPress: () => router.push('/pantry-item') },
   { label: 'Remove item', icon: Minus },
   { label: 'Edit item', icon: Ellipsis },
   { label: 'Filter', icon: Funnel },
