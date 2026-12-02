@@ -122,6 +122,7 @@ export default function FoodRescue() {
                         title={recipe.title}
                         difficulty={recipe.difficulty}
                         timeMinutes={recipe.timeMinutes}
+                        image={recipe.image}
                         icon={art.icon}
                         tint={art.tint}
                         tag={getUsesLabel(recommendation)}

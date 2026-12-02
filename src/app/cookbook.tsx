@@ -152,6 +152,7 @@ export default function Cookbook() {
                   <RecipeCard
                     title={card.title}
                     difficulty={card.difficulty}
+                    image={card.imageUrl}
                     icon={art.icon}
                     tint={art.tint}
                     tag={remoteUsesLabel(card)}
@@ -168,6 +169,7 @@ export default function Cookbook() {
                   key={recipe.id}
                   title={recipe.title}
                   difficulty={recipe.difficulty}
+                  image={recipe.image}
                   icon={art.icon}
                   tint={art.tint}
                   tag={getUsesLabel(recommendation)}
