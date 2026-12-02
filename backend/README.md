@@ -14,6 +14,8 @@ npm run dev
 
 Check it works: open `http://localhost:5080/api/health`.
 
+Run the tests with `npm test` (no API keys needed).
+
 ## Endpoints
 
 | Endpoint                     | What it does                                                    |
@@ -38,6 +40,9 @@ curl -X POST http://localhost:5080/api/recipes/search -H "Content-Type: applicat
 - Gemini model name is `GEMINI_MODEL` in `.env`. If scans fail with "rejected", check the
   current name in Google AI Studio.
 - Allergy filtering helps but is not a guarantee.
+- Low-quality recipes are dropped before ranking (see `src/quality.ts`): steps that are missing,
+  under 12 words, a single step under 40 words, or don't look like English. Recipes with a real source website come before
+  user-submitted ones, and odd units like "pch" are shown as "pinch".
 - A phone can't reach `localhost`. Use your computer's Wi-Fi address when testing on a device.
 
 ## Deploy (Render)
