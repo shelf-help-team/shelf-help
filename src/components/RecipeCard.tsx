@@ -1,9 +1,12 @@
 /**
- * Recipe card from the Cookbook design: picture on a tinted square,
- * title, difficulty, and an optional "Uses your …" chip.
+ * Recipe card from the Cookbook design: the recipe's photo (or a stand-in
+ * icon on a tinted square), title, difficulty, and an optional
+ * "Uses your …" chip.
  */
 
+import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image } from 'expo-image';
 import { ChevronRight, type LucideIcon } from 'lucide-react-native';
 
 import { colors, fonts, pressOpacity, radius, spacing, typography } from '../theme';
@@ -12,7 +15,9 @@ import { StatusChip } from './StatusChip';
 interface RecipeCardProps {
   title: string;
   difficulty: string;
-  /** Stand-in for the recipe picture until images exist. */
+  /** Recipe photo URL. Without one, or if it fails to load, the icon shows. */
+  image?: string | null;
+  /** Stand-in for the recipe picture. */
   icon: LucideIcon;
   tint: string;
   /** "Uses your eggs + bacon" */
@@ -26,6 +31,7 @@ interface RecipeCardProps {
 export function RecipeCard({
   title,
   difficulty,
+  image,
   icon: Icon,
   tint,
   tag,
@@ -33,6 +39,10 @@ export function RecipeCard({
   compact,
   onPress,
 }: RecipeCardProps) {
+  // Remembering which URL failed lets a new URL try again.
+  const [failedImage, setFailedImage] = useState<string | null>(null);
+  const showPhoto = !!image && image !== failedImage;
+
   return (
     <Pressable
       onPress={onPress}
@@ -45,9 +55,20 @@ export function RecipeCard({
       ]}
     >
       <View style={[styles.picture, compact && styles.compactPicture, { backgroundColor: tint }]}>
-        <View style={[styles.plate, compact && styles.compactPlate]}>
-          <Icon size={compact ? 24 : 30} color={colors.primary} />
-        </View>
+        {showPhoto ? (
+          <Image
+            source={{ uri: image }}
+            contentFit="cover"
+            transition={150}
+            recyclingKey={image}
+            onError={() => setFailedImage(image)}
+            style={StyleSheet.absoluteFill}
+          />
+        ) : (
+          <View style={[styles.plate, compact && styles.compactPlate]}>
+            <Icon size={compact ? 24 : 30} color={colors.primary} />
+          </View>
+        )}
       </View>
 
       <View style={styles.text}>
@@ -88,6 +109,7 @@ const styles = StyleSheet.create({
     width: 84,
     height: 84,
     borderRadius: 16,
+    overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
   },

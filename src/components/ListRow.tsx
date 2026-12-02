@@ -97,7 +97,7 @@ export function ListRow({
         )}
       </View>
 
-      {trailing}
+      {trailing && <View style={styles.trailing}>{trailing}</View>}
       {value && <Text style={styles.value}>{value}</Text>}
       {chevron && <ChevronRight size={22} color={colors.primary} />}
     </Pressable>
@@ -183,6 +183,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
+  },
+  // Centers chips and the "Remove?" button on the name and date, even if
+  // they set their own alignSelf (the remove Button uses flex-start).
+  trailing: {
+    alignSelf: 'center',
   },
   dangerSubtitle: {
     fontFamily: typography.chip.fontFamily,

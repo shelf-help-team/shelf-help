@@ -133,9 +133,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.border,
   },
   title: {
-    ...typography.body,
-    fontFamily: fonts.bold,
-    fontSize: 26,
+    ...typography.pageTitle,
     color: colors.text,
   },
   muted: {
