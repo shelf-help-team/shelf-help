@@ -228,9 +228,7 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   title: {
-    ...typography.body,
-    fontFamily: fonts.bold,
-    fontSize: 26,
+    ...typography.pageTitle,
     color: colors.text,
   },
   subtitle: {

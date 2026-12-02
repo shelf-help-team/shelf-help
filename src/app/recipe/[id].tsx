@@ -306,9 +306,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.border,
   },
   title: {
-    ...typography.body,
-    fontFamily: fonts.bold,
-    fontSize: 26,
+    ...typography.pageTitle,
     color: colors.text,
   },
   muted: {
@@ -414,6 +412,7 @@ const styles = StyleSheet.create({
     ...typography.body,
     fontFamily: fonts.bold,
     fontSize: 22,
+    lineHeight: 30,
     color: colors.onPrimary,
   },
   cookNext: {
@@ -424,6 +423,7 @@ const styles = StyleSheet.create({
     ...typography.body,
     fontFamily: fonts.bold,
     fontSize: 24,
+    lineHeight: 32,
     color: colors.onPrimary,
   },
 });

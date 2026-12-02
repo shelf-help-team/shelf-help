@@ -1,5 +1,9 @@
 // Typography tokens. The designs use Nunito; sizes come from measured
 // cap heights in the hi-fi designs.
+//
+// Keep lineHeight at least ~1.15x fontSize. Nunito's glyphs need 1.36x;
+// iOS takes any shortfall off the top of the line, which clips tall
+// letters. Titles that show API text (accented capitals) need ~1.3x.
 
 import type { TextStyle } from 'react-native';
 
@@ -17,6 +21,8 @@ export const typography = {
   headline: { fontFamily: fonts.extraBold, fontSize: 32, lineHeight: 36 },
   // Onboarding questions ("What are your dietary preferences?")
   title: { fontFamily: fonts.extraBold, fontSize: 26, lineHeight: 31 },
+  // Recipe, dish and scan result titles; may wrap and show accented API text
+  pageTitle: { fontFamily: fonts.bold, fontSize: 26, lineHeight: 34 },
   // Title in the green header bar
   headerTitle: { fontFamily: fonts.extraBold, fontSize: 25, lineHeight: 32 },
   // Paragraph text under headlines
