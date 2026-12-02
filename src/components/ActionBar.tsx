@@ -13,6 +13,7 @@ export interface BarAction {
   label: string;
   icon: LucideIcon;
   onPress?: () => void;
+  disabled?: boolean;
 }
 
 export function ActionBar({ actions }: { actions: BarAction[] }) {
@@ -20,13 +21,15 @@ export function ActionBar({ actions }: { actions: BarAction[] }) {
 
   return (
     <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom - 14, spacing.lg) }]}>
-      {actions.map(({ label, icon: Icon, onPress }) => (
+      {actions.map(({ label, icon: Icon, onPress, disabled }) => (
         <Pressable
           key={label}
           onPress={onPress}
+          disabled={disabled}
           accessibilityRole="button"
           accessibilityLabel={label}
-          style={({ pressed }) => [styles.action, { opacity: pressOpacity(pressed) }]}
+          accessibilityState={{ disabled }}
+          style={({ pressed }) => [styles.action, { opacity: pressOpacity(pressed, disabled) }]}
         >
           <Icon size={28} color={colors.onPrimary} />
           <Text style={styles.label}>{label}</Text>
