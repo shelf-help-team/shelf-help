@@ -3,6 +3,7 @@ import * as Allergy from './allergy.js';
 import { TtlCache } from './cache.js';
 import { config } from './config.js';
 import { matches } from './names.js';
+import { hasUsableSteps, preferSourced } from './quality.js';
 import { getInformation, searchRecipes, type RawRecipe } from './spoonacular.js';
 import type {
   Difficulty,
@@ -116,7 +117,12 @@ export async function search(req: RecipeSearchRequest): Promise<RecipeSearchResp
       maxMinutes,
       number: fetchCount,
     });
-    for (const r of batch) if (!found.has(r.id)) found.set(r.id, r);
+    // Junk recipes (missing, one-line or non-English steps) never count toward the result.
+    for (const r of batch) {
+      if (found.has(r.id)) continue;
+      const ingredientNames = r.ingredients.map((i) => i.name);
+      if (hasUsableSteps(r.steps, ingredientNames)) found.set(r.id, r);
+    }
     if (found.size >= number) break;
   }
 
@@ -135,15 +141,15 @@ export async function search(req: RecipeSearchRequest): Promise<RecipeSearchResp
     scored.push(buildCard(r, pantry));
   }
 
-  const recipes = scored
+  const ranked = scored
     .sort(
       (a, b) =>
         b.score - a.score ||
         (a.card.readyInMinutes ?? Number.MAX_SAFE_INTEGER) -
           (b.card.readyInMinutes ?? Number.MAX_SAFE_INTEGER),
     )
-    .slice(0, number)
     .map((s) => s.card);
+  const recipes = preferSourced(ranked, (c) => c.sourceUrl ?? null, number);
 
   let notice: string | null = null;
   if (hidden > 0) {

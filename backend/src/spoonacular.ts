@@ -1,5 +1,6 @@
 import { config } from './config.js';
 import { UpstreamError, fetchWithTimeout } from './errors.js';
+import { normalizeUnits } from './quality.js';
 
 export interface SpoonSearch {
   include: string | null;
@@ -50,6 +51,10 @@ export async function searchRecipes(p: SpoonSearch): Promise<RawRecipe[]> {
   if (p.include) {
     add('sort', 'min-missing-ingredients');
     add('ignorePantry', 'true');
+  } else {
+    // Spoonacular allows one sort; without pantry items, popular recipes tend to be the real ones.
+    add('sort', 'popularity');
+    add('sortDirection', 'desc');
   }
   add('intolerances', p.intolerances);
   add('diet', p.diets);
@@ -117,7 +122,7 @@ function parseRecipe(e: Obj): RawRecipe {
       const name = (str(ing.name) ?? str(ing.nameClean))?.trim();
       if (!name || seen.has(name.toLowerCase())) continue;
       seen.add(name.toLowerCase());
-      ingredients.push({ name, original: str(ing.original) ?? name });
+      ingredients.push({ name, original: normalizeUnits(str(ing.original) ?? name) });
     }
   }
 
