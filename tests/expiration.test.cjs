@@ -14,6 +14,7 @@ const {
   getExpirationLabel,
   getExpiringSoonItems,
   getExpiredItems,
+  formatLongDate,
 } = require('../.test-build/services/expiration.js');
 
 // Fixed local date for consistent, repeatable tests.
@@ -143,4 +144,10 @@ test('does not modify the original pantry inventory', () => {
 test('handles an empty pantry', () => {
   assert.deepEqual(getExpiringSoonItems([], today), []);
   assert.deepEqual(getExpiredItems([], today), []);
+});
+
+test('formats dates for the pantry item form', () => {
+  assert.equal(formatLongDate('2026-12-08'), 'Dec 8, 2026');
+  assert.equal(formatLongDate('2027-01-31'), 'Jan 31, 2027');
+  assert.equal(formatLongDate('2026-02-30'), '2026-02-30');
 });

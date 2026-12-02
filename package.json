@@ -51,7 +51,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test:clean": "node -e \"require('node:fs').rmSync('.test-build', { recursive: true, force: true })\"",
-    "test:build": "tsc --ignoreConfig --target ES2022 --module commonjs --rootDir src --outDir .test-build src/state/pantry.ts src/state/gamification.ts src/state/foodRescue.ts src/services/recipes.ts src/services/skills.ts src/services/scanImport.ts",
+    "test:build": "tsc --ignoreConfig --target ES2022 --module commonjs --rootDir src --outDir .test-build src/state/pantry.ts src/state/gamification.ts src/state/foodRescue.ts src/services/recipes.ts src/services/skills.ts src/services/scanImport.ts src/services/pantryForm.ts",
     "test": "npm run test:clean && npm run test:build && node --test tests/*.test.cjs"
   },
   "private": true

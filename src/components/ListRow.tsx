@@ -8,11 +8,12 @@
  * As a standalone card (variant="card"):
  * - Pantry rows: name, subtitle, chip or "Remove?" button.
  *   tone="danger" gives the red outline used for expired and allergy items.
+ *   selected adds a checkbox for picking several rows (Pantry's Remove item).
  */
 
 import { Children, Fragment, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { ChevronRight, type LucideIcon } from 'lucide-react-native';
+import { Check, ChevronRight, type LucideIcon } from 'lucide-react-native';
 
 import { colors, pressOpacity, radius, spacing, typography } from '../theme';
 
@@ -31,6 +32,8 @@ interface ListRowProps {
   chevron?: boolean;
   variant?: 'grouped' | 'card';
   tone?: 'default' | 'danger';
+  /** Shows a checkbox, checked when true. Leave undefined for no checkbox. */
+  selected?: boolean;
   onPress?: () => void;
 }
 
@@ -44,17 +47,20 @@ export function ListRow({
   chevron,
   variant = 'grouped',
   tone = 'default',
+  selected,
   onPress,
 }: ListRowProps) {
   const isCard = variant === 'card';
   const isDanger = tone === 'danger';
   const subtitleColor = isDanger ? colors.danger : colors.textMuted;
+  const isCheckable = selected !== undefined;
 
   return (
     <Pressable
       onPress={onPress}
       disabled={!onPress}
-      accessibilityRole={onPress ? 'button' : undefined}
+      accessibilityRole={isCheckable ? 'checkbox' : onPress ? 'button' : undefined}
+      accessibilityState={isCheckable ? { checked: selected } : undefined}
       style={({ pressed }) => [
         styles.row,
         leading && 'icon' in leading ? styles.iconRow : styles.letterRow,
@@ -63,6 +69,11 @@ export function ListRow({
         { opacity: pressOpacity(pressed) },
       ]}
     >
+      {isCheckable && (
+        <View style={[styles.checkbox, selected && styles.checkboxChecked]}>
+          {selected && <Check size={16} color={colors.onPrimary} strokeWidth={3} />}
+        </View>
+      )}
       {leading && 'letter' in leading && (
         <View style={styles.avatar}>
           <Text style={styles.avatarLetter}>{leading.letter}</Text>
@@ -150,6 +161,19 @@ const styles = StyleSheet.create({
   dangerCard: {
     borderColor: colors.danger,
     backgroundColor: colors.dangerSoft,
+  },
+  checkbox: {
+    width: 24,
+    height: 24,
+    borderRadius: 7,
+    borderWidth: 2,
+    borderColor: colors.primary,
+    backgroundColor: colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  checkboxChecked: {
+    backgroundColor: colors.primary,
   },
   avatar: {
     width: 36,

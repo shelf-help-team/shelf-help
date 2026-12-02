@@ -3,6 +3,7 @@ export type { BarAction } from './ActionBar';
 export { BackButton } from './BackButton';
 export { BottomNav } from './BottomNav';
 export { Button } from './Button';
+export { ChoiceChip } from './ChoiceChip';
 export type { ButtonVariant } from './Button';
 export { Header } from './Header';
 export { ListGroup, ListRow } from './ListRow';
