@@ -23,8 +23,8 @@ import { colors, spacing, typography } from '../theme';
 import type { Allergen, PantryItem } from '../types/pantry';
 
 // The action bar flows have no designs yet; they follow the existing screens.
-// browse: the normal list. remove: pick items to remove.
-type Mode = 'browse' | 'remove';
+// browse: the normal list. remove: pick items to remove. edit: tap one to edit.
+type Mode = 'browse' | 'remove' | 'edit';
 
 function confirmRemove(item: PantryItem) {
   Alert.alert(`Remove ${item.name}?`, 'It will be removed from your pantry.', [
@@ -56,6 +56,11 @@ export default function Pantry() {
     );
   }
 
+  function editItem(id: string) {
+    enterMode('browse');
+    router.push({ pathname: '/pantry-item', params: { id } });
+  }
+
   function confirmRemoveSelected() {
     const count = selected.length;
     const title = count === 1 ? `Remove ${selected[0].name}?` : `Remove ${count} items?`;
@@ -77,28 +82,37 @@ export default function Pantry() {
     ]);
   }
 
+  const cancel: BarAction = { label: 'Cancel', icon: X, onPress: () => enterMode('browse') };
+
   const actions: BarAction[] =
-    mode === 'remove'
-      ? [
-          { label: 'Cancel', icon: X, onPress: () => enterMode('browse') },
-          {
-            label: selected.length > 0 ? `Remove (${selected.length})` : 'Remove',
-            icon: Trash2,
-            onPress: confirmRemoveSelected,
-            disabled: selected.length === 0,
-          },
-        ]
-      : [
-          { label: 'Add item', icon: Plus, onPress: () => router.push('/pantry-item') },
-          {
-            label: 'Remove item',
-            icon: Minus,
-            onPress: () => enterMode('remove'),
-            disabled: items.length === 0,
-          },
-          { label: 'Edit item', icon: Ellipsis },
-          { label: 'Filter', icon: Funnel },
-        ];
+    mode === 'edit'
+      ? [cancel]
+      : mode === 'remove'
+        ? [
+            cancel,
+            {
+              label: selected.length > 0 ? `Remove (${selected.length})` : 'Remove',
+              icon: Trash2,
+              onPress: confirmRemoveSelected,
+              disabled: selected.length === 0,
+            },
+          ]
+        : [
+            { label: 'Add item', icon: Plus, onPress: () => router.push('/pantry-item') },
+            {
+              label: 'Remove item',
+              icon: Minus,
+              onPress: () => enterMode('remove'),
+              disabled: items.length === 0,
+            },
+            {
+              label: 'Edit item',
+              icon: Ellipsis,
+              onPress: () => enterMode('edit'),
+              disabled: items.length === 0,
+            },
+            { label: 'Filter', icon: Funnel },
+          ];
 
   // Summary pills, hidden when their count is 0.
   const pills = [];
@@ -141,6 +155,7 @@ export default function Pantry() {
         )}
 
         {mode === 'remove' && <Text style={styles.hint}>Select the items to remove.</Text>}
+        {mode === 'edit' && <Text style={styles.hint}>Tap an item to edit it.</Text>}
 
         {items.length === 0 && (
           <Text style={styles.empty}>
@@ -156,7 +171,14 @@ export default function Pantry() {
               allergies={allergies}
               today={today}
               selected={mode === 'remove' ? selectedIds.includes(item.id) : undefined}
-              onPress={mode === 'remove' ? () => toggleSelected(item.id) : undefined}
+              editing={mode === 'edit'}
+              onPress={
+                mode === 'remove'
+                  ? () => toggleSelected(item.id)
+                  : mode === 'edit'
+                    ? () => editItem(item.id)
+                    : undefined
+              }
             />
           ))}
         </View>
@@ -172,6 +194,7 @@ function PantryRow({
   allergies,
   today,
   selected,
+  editing,
   onPress,
 }: {
   item: PantryItem;
@@ -179,9 +202,11 @@ function PantryRow({
   today: Date;
   /** Set while picking items: shows a checkbox and hides "Remove?". */
   selected?: boolean;
+  /** Set while picking an item to edit: shows a chevron instead of chips and buttons. */
+  editing?: boolean;
   onPress?: () => void;
 }) {
-  const picking = selected !== undefined;
+  const picking = selected !== undefined || editing;
   const remove = picking ? null : (
     <Button label="Remove?" variant="remove" onPress={() => confirmRemove(item)} />
   );
@@ -197,6 +222,7 @@ function PantryRow({
         subtitleIcon={TriangleAlert}
         trailing={remove}
         selected={selected}
+        chevron={editing}
         onPress={onPress}
       />
     );
@@ -213,6 +239,7 @@ function PantryRow({
         subtitle="Expired!"
         trailing={remove}
         selected={selected}
+        chevron={editing}
         onPress={onPress}
       />
     );
@@ -226,13 +253,14 @@ function PantryRow({
       title={item.name}
       subtitle={`exp: ${date}`}
       trailing={
-        status === 'fresh' ? (
+        editing ? null : status === 'fresh' ? (
           <StatusChip label="Fresh" tone="fresh" />
         ) : status === 'expiring-soon' ? (
           <StatusChip label="Expiring soon!" tone="warning" />
         ) : null
       }
       selected={selected}
+      chevron={editing}
       onPress={onPress}
     />
   );
