@@ -1,6 +1,6 @@
 # Shelf Help
 
-A scan-to-recipe app: scan your pantry items to get meal ideas, or scan a finished dish to get a recipe you can recreate.
+Shelf Help is a mobile application that helps users discover recipes by scanning pantry ingredients or identifying prepared dishes to find recipes they can recreate.
 
 **Team:** Cameron Sevin, Jalen Neverdon, Mark Plaisance, Rachael Tourere
 
